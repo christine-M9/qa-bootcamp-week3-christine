@@ -56,3 +56,19 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+
+## Day 12 work
+
+| File | What it does |
+|---|---|
+| `sql/data-quality.sql` | Five data quality checks on `shop.db`. Each query returns only the rows that break a rule, so no rows means the rule holds. Covers orders with no customer, duplicate emails, quantities below 1, negative stock, orders with no items, and a stretch check that order totals match their items. |
+| `python_basics/dictionaries.py` | Dictionary basics: create, read with `[]` and `.get()`, add, copy, remove, and a list of dicts. |
+| `python_basics/functions.py` | Functions with default values, return values, a function that returns `None`, and a lambda. |
+| `python_basics/conditionals.py` | `if`, `elif`, `else`, nested ifs, `and`, `or`, `not`, `in`, and `is None`. |
+| `src/profile_validator.py` | The Week 2 TypeScript profile validator ported to Python. `is_notified(user)` returns the notifications value, or `False` when `settings` or `notifications` is missing, with no errors. |
+
+Run any of the Python files from the repo root, for example:
+
+```bash
+python src/profile_validator.py
+```
