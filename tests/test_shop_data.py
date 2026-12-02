@@ -12,9 +12,9 @@ def test_every_order_has_a_customer(db):
 
 def test_no_two_customers_share_an_email(db):
     rows = db.execute("""
-        SELECT email, COUNT(*) AS customers
+        SELECT LOWER(TRIM(email)) AS email, COUNT(*) AS customers
         FROM customers
-        GROUP BY email
+        GROUP BY LOWER(TRIM(email))
         HAVING COUNT(*) > 1;
     """).fetchall()
     assert rows == [], f"{len(rows)} email addresses are shared: {rows}"
@@ -25,7 +25,7 @@ def test_every_order_item_has_quantity_of_at_least_1(db):
     rows = db.execute("""
         SELECT *
         FROM order_items
-        WHERE quantity < 1;
+        WHERE quantity < 1 OR quantity IS NULL;
     """).fetchall()
     assert rows == [], f"{len(rows)} order items have a quantity below 1: {rows}"
 

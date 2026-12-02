@@ -8,15 +8,20 @@ LEFT JOIN customers c ON c.id = o.customer_id
 WHERE c.id IS NULL;
 
 -- Rule 2: No two customers share an email address.
-SELECT email, COUNT(*) AS customers
+-- LOWER(TRIM(email)) so Neema@Example.com and " neema@example.com" count as the same email.
+-- Feedback check: it returns the same two emails as an exact GROUP BY email,
+-- because no email in shop.db has capital letters or extra spaces today.
+SELECT LOWER(TRIM(email)) AS email, COUNT(*) AS customers
 FROM customers
-GROUP BY email
+GROUP BY LOWER(TRIM(email))
 HAVING COUNT(*) > 1;
 
 -- Rule 3: Every order item has a quantity of at least 1.
+-- OR quantity IS NULL, because NULL < 1 is not true, so a missing quantity would slip past.
+-- It returns the same 4 rows today (quantity is NOT NULL in the schema), but the check is now complete.
 SELECT *
 FROM order_items
-WHERE quantity < 1;
+WHERE quantity < 1 OR quantity IS NULL;
 
 -- Rule 4: No product has negative stock.
 SELECT *
