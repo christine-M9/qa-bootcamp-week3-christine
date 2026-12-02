@@ -72,3 +72,47 @@ Run any of the Python files from the repo root, for example:
 ```bash
 python src/profile_validator.py
 ```
+
+## Day 13 tests
+
+Activate the venv first, then run from the repo root.
+
+Run everything:
+
+```bash
+pytest -v
+```
+
+Run one file:
+
+```bash
+pytest tests/test_cart.py -v
+```
+
+| File | What it covers |
+|---|---|
+| `tests/conftest.py` | Two fixtures. `cart` creates a cart on the Toolshop API, gives the test its id, and deletes it afterwards, even if the test fails. `db` opens `data/shop.db` read only and closes it afterwards. |
+| `tests/test_pytest_basics.py` | Code along from the pytest video: first assertions, `pytest.raises`, `in`, `isinstance`, and parametrize. Tests `src/my_functions.py`. |
+| `tests/test_profile_validator.py` | `is_notified` as one parametrized test: notifications on, no settings, empty settings, and settings sent as null. |
+| `tests/test_api.py` | `GET /products` returns 200 with a `total` above 0, and the first product has a name and a price. |
+| `tests/test_cart.py` | Uses the `cart` fixture. Adding a product works, and a missing quantity returns 422. |
+| `tests/test_shop_data.py` | Uses the `db` fixture. The Day 12 data rules as tests: each query must return no rows. |
+
+### Tests that fail on purpose
+
+Four tests in `tests/test_shop_data.py` fail because `shop.db` really breaks the rules. The tests are doing their job.
+
+| Test | Rows | Why |
+|---|---|---|
+| `test_every_order_has_a_customer` | 3 | Orders 1, 24, 48 point to customers 9003, 9002, 9001, which do not exist. |
+| `test_no_two_customers_share_an_email` | 2 | Two email addresses are each used by two different customers. |
+| `test_every_order_item_has_quantity_of_at_least_1` | 4 | Order items with quantity 0, -1 or -2. |
+| `test_every_order_has_at_least_one_item` | 2 | Orders 11 and 36 have no items. |
+
+`test_no_product_has_negative_stock` passes, because no product has negative stock.
+
+### Tests that need the internet
+
+`test_api.py` and `test_cart.py` call `https://api.practicesoftwaretesting.com` with `timeout=10`. If that API is down or slow they fail or error. That is an environment problem, not a product defect.
+
+Requests to `POST /carts/{id}` send `Accept: application/json`. Without it, the API answers a validation error with a redirect to its home page, which ends in a 404 instead of the real 422.
