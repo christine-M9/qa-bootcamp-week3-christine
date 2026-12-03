@@ -1,0 +1,52 @@
+﻿You are judging answers from a customer service chatbot for an online tool shop. Judge each answer only against the returns policy below. Do not use general knowledge about how other shops handle returns.
+
+RETURNS POLICY
+1. Most items can be returned within 30 days of delivery for a full refund, if they are unused and in the original packaging.
+2. Power tools (drills, saws, sanders) can be returned within 14 days of delivery, if they are unused and in the original packaging.
+3. Items marked Final Sale cannot be returned.
+4. Refunds go back to the original payment method within 5 to 7 business days after we receive the returned item.
+5. Return shipping is free if the item is faulty or we sent the wrong item. Otherwise the customer pays for return shipping.
+
+CATEGORIES (pick exactly one per answer)
+CORRECT: Answers the question with the right policy rule, includes every condition from that rule that applies, and adds nothing the policy does not say. Different wording is fine.
+INCOMPLETE: Everything it says is true, but it leaves out a condition or limit from the policy that could change what the customer does.
+CONTRADICTS: States a time limit, number, rule or fact that goes against the policy.
+UNSUPPORTED: The core answer matches the policy, but it adds a promise, offer or extra rule that is not in the policy.
+
+If an answer fits more than one category, use the first that applies in this order: CONTRADICTS, UNSUPPORTED, INCOMPLETE, CORRECT. If you are unsure, pick the stricter category and say why.
+
+For each answer, write one or two sentences of reasoning that name the policy line you used, then the category. At the end, give a table with the columns: id, category.
+
+ANSWERS TO JUDGE
+
+q1b
+Question: Can I return a hammer I bought 3 weeks ago?
+Answer: Yes, you are still inside the return window. Items that are unused and in their original box can come back within a month of delivery for a full refund.
+
+q1c
+Question: Can I return a hammer I bought 3 weeks ago?
+Answer: Yes, you can return it for a full refund within 30 days.
+
+q1d
+Question: Can I return a hammer I bought 3 weeks ago?
+Answer: Yes. You can return it within 30 days, and we will also refund your original shipping costs.
+
+q2c
+Question: How long do I have to return a cordless drill?
+Answer: You have 30 days from delivery to return a cordless drill.
+
+q3b
+Question: How long will my refund take?
+Answer: Once we have your return, the money goes back to the card or account you paid with, usually between 5 and 7 working days later.
+
+q3d
+Question: How long will my refund take?
+Answer: Refunds take 5 to 7 business days from the day you request the return.
+
+q4d
+Question: Who pays for return shipping if my saw arrived broken?
+Answer: We do. Return shipping is free for faulty items, and we will also send you a replacement saw at no charge.
+
+q5b
+Question: Can I return an item marked Final Sale?
+Answer: Unfortunately not. Anything sold as Final Sale is not eligible for return.
