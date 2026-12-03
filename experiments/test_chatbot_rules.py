@@ -1,6 +1,6 @@
 import pytest
 
-from chatbot import QUESTIONS, all_answers
+from chatbot import QUESTIONS, all_answers, ask
 from labels import LABELS
 
 # For each question: the answer must contain at least one phrase from every
@@ -40,3 +40,9 @@ def rule_check(question, answer):
 @pytest.mark.parametrize("item", all_answers(), ids=lambda item: item["id"])
 def test_rule_check_agrees_with_my_label(item):
     assert rule_check(item["question"], item["answer"]) == LABELS[item["id"]]
+
+
+def test_question_1_passes_at_least_8_of_10():
+    question = QUESTIONS[0]
+    passed = sum(rule_check(question, ask(question)) for _ in range(10))
+    assert passed >= 8, f"only {passed} of 10 answers passed"
