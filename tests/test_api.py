@@ -19,7 +19,11 @@ def test_first_product_has_name_and_price():
 
     assert response.status_code == 200
 
-    first_product = response.json()["data"][0]
+    body = response.json()
+    # Tie the check to the request: one page can never hold more than per_page products.
+    assert 0 < len(body["data"]) <= body["per_page"]
+
+    first_product = body["data"][0]
     assert isinstance(first_product["name"], str)
     assert first_product["name"] != ""
     assert isinstance(first_product["price"], (int, float))
