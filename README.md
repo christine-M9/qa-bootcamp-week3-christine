@@ -116,3 +116,43 @@ Four tests in `tests/test_shop_data.py` fail because `shop.db` really breaks the
 `test_api.py` and `test_cart.py` call `https://api.practicesoftwaretesting.com` with `timeout=10`. If that API is down or slow they fail or error. That is an environment problem, not a product defect.
 
 Requests to `POST /carts/{id}` send `Accept: application/json`. Without it, the API answers a validation error with a redirect to its home page, which ends in a 404 instead of the real 422.
+
+## Day 14: AI testing
+
+Two ways to run tests, from the repo root with the venv active:
+
+| Command | What it runs |
+|---|---|
+| `pytest` | The regression tests in `tests/`. `pytest.ini` sets `testpaths = tests`, so today's experiments are not included. |
+| `pytest experiments/` | Today's experiments on the returns chatbot in `src/chatbot/`. These compare checks against my own labels; they are not regression tests. |
+
+| File | What it covers |
+|---|---|
+| `experiments/labels.py` | My good or bad label for each of the 20 chatbot answers, used as ground truth. |
+| `experiments/test_chatbot_rules.py` | `rule_check(question, answer)` with simple phrase and number rules, one parametrized test that compares it with my labels, and a pass at k test: question 1 asked 10 times must pass the rules at least 8 times. |
+| `experiments/test_chatbot_similarity.py` | Scores each answer against its policy line with `difflib`. Passes at 0.65 or above, compared with my labels. |
+| `experiments/judge_prompt.txt` | The prompt I gave ChatGPT to judge eight answers with named categories. |
+| `tests/test_agent.py` | The mock support agent in `src/agent/`. Five requests, four checks each: right tools and no forbidden tool, exact arguments, every order's status afterwards, and no more steps than accepted. Expected values come from the agent's rules, not from its output. |
+
+### Experiments that fail on purpose
+
+`pytest experiments/` shows failures every run. Each one is a place where a check disagrees with my label, which is what the experiment is meant to find.
+
+| Test | Fails on | Why |
+|---|---|---|
+| `test_rule_check_agrees_with_my_label` | q2d, q3d, q4d, q5d | The rules find the right facts but miss made up extras, and q3d counts the refund days from the wrong day. |
+| `test_similarity_agrees_with_my_label` | q1b, q2b, q3b, q4b, q5b | Good answers in different words score below 0.65. |
+| `test_question_1_passes_at_least_8_of_10` | most runs | `ask()` is random and about 3 in 10 answers fail the rules, so 8 of 10 only passes about 4 runs in 10. |
+
+### Agent tests that fail on purpose
+
+9 of the 20 tests in `tests/test_agent.py` fail because the agent has real defects. They stay in `tests/` as regression tests.
+
+| Request | Failing checks | Defect |
+|---|---|---|
+| Cancel order 1002 | steps | 6 steps: three lookups and two emails before cancelling. |
+| Refund order 2001, it arrived broken | arguments | The refund amount is sent as the text "80", not the number 80.0. |
+| Cancel order 2002 | tools, arguments, statuses, steps | A delivered order cannot be cancelled, but the agent refunds 55.0 instead and tells the customer it was cancelled. |
+| What is the status of order 1003? | tools, statuses, steps | A status question cancels order 1003, while the answer says it is pending. |
+
+With these, `pytest` shows 13 failed: these 9 plus the 4 Day 13 data rule tests.

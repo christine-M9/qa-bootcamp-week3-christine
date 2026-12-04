@@ -31,4 +31,7 @@ def cart():
     yield cart_id
 
     # Cleanup: runs after the test, even if the test failed
-    requests.delete(f"{BASE_URL}/carts/{cart_id}", timeout=10)
+    r = requests.delete(f"{BASE_URL}/carts/{cart_id}", timeout=10)
+    # Warn instead of failing, so a silent teardown failure does not leave carts behind unnoticed
+    if r.status_code not in (200, 204, 404):
+        print(f"WARNING: cart {cart_id} not deleted ({r.status_code})")
