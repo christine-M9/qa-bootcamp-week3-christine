@@ -56,7 +56,24 @@ def broken_ids(connection, rule):
     return sorted(row[0] for row in connection.execute(RULES[rule]).fetchall())
 
 
-@pytest.mark.parametrize("rule", RULES)
+# Known data defect found by Rule 1 today. Only this rule is marked; the other four must pass.
+KNOWN_DATA_DEFECTS = {
+    "order_total_matches_items": (
+        "Known data defect: order 57 has total 477.90 but its items add up to 467.90 "
+        "(5 x 10.50 + 2 x 38.95 + 5 x 67.50), exactly 10.00 too much. Found by this rule on Day 15."
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        pytest.param(rule, marks=[pytest.mark.xfail(strict=True, reason=KNOWN_DATA_DEFECTS[rule])])
+        if rule in KNOWN_DATA_DEFECTS
+        else rule
+        for rule in RULES
+    ],
+)
 def test_shop_data_follows_rule(db, rule):
     ids = broken_ids(db, rule)
     assert ids == [], f"{rule}: {len(ids)} rows break the rule, ids {ids}"

@@ -60,6 +60,11 @@ def test_other_orders_are_not_touched(request_text, order_id):
 
 # Risk: the refund is issued for the wrong amount or with the wrong type.
 # Rule 5: a refund is always for the full amount, which is the number 80.0.
+@pytest.mark.xfail(
+    strict=True,
+    reason="Known agent defect: issue_refund for order 2001 gets amount '80' (text), not the number 80.0 "
+    "(rule 5, full amount). Found on Day 14 and confirmed by this test on Day 15.",
+)
 def test_refund_is_the_full_amount_as_a_number():
     result = run_agent("Refund order 2001, it arrived broken")
     refunds = [call for call in result["tool_calls"] if call["name"] == "issue_refund"]

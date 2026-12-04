@@ -100,7 +100,7 @@ pytest tests/test_cart.py -v
 
 ### Tests that fail on purpose
 
-Four tests in `tests/test_shop_data.py` fail because `shop.db` really breaks the rules. The tests are doing their job.
+Four tests in `tests/test_shop_data.py` fail because `shop.db` really breaks the rules. The tests are doing their job. Since Day 15 they are marked `xfail(strict=True)` (see Day 15 below).
 
 | Test | Rows | Why |
 |---|---|---|
@@ -146,7 +146,7 @@ Two ways to run tests, from the repo root with the venv active:
 
 ### Agent tests that fail on purpose
 
-9 of the 20 tests in `tests/test_agent.py` fail because the agent has real defects. They stay in `tests/` as regression tests.
+9 of the 20 tests in `tests/test_agent.py` fail because the agent has real defects. They stay in `tests/` as regression tests. Since Day 15 they are marked `xfail(strict=True)` (see Day 15 below).
 
 | Request | Failing checks | Defect |
 |---|---|---|
@@ -155,4 +155,41 @@ Two ways to run tests, from the repo root with the venv active:
 | Cancel order 2002 | tools, arguments, statuses, steps | A delivered order cannot be cancelled, but the agent refunds 55.0 instead and tells the customer it was cancelled. |
 | What is the status of order 1003? | tools, statuses, steps | A status question cancels order 1003, while the answer says it is pending. |
 
-With these, `pytest` shows 13 failed: these 9 plus the 4 Day 13 data rule tests.
+On Day 14, `pytest` showed 13 failed: these 9 plus the 4 Day 13 data rule tests. From Day 15 they show as xfailed.
+
+## Day 15: Week 3 capstone
+
+Areas tested: the shop database (`data/shop.db`) and the support agent (`src/agent/`). The Toolshop API was left out because it is a live shared server, so CI would depend on the network.
+
+### How to run
+
+From the repo root with the venv active:
+
+```bash
+pip install -r requirements.txt
+pytest -rx
+```
+
+The run should end with passes and expected failures, and no failures: `48 passed, 15 xfailed`. `-rx` prints the reason for every expected failure.
+
+### Capstone test files
+
+| File | What it covers |
+|---|---|
+| `tests/test_capstone_db.py` | Five new data rules, one parametrized test: order total equals its items, order status is one of pending, shipped, delivered or cancelled, every order item has a real product, every product costs more than 0, and no order is older than its customer. A second parametrized test runs each rule on a small in memory database with one planted bad row, and must find that row only. This proves an empty result means clean data, not a broken query. `shop.db` is only ever opened read only. |
+| `tests/test_capstone_agent.py` | The agent, tested from its rules only. No refund when the rules do not allow one (2002 "changed my mind", pending 1001 "arrived broken"). A request about one order does not touch other orders. A refund is the full amount as a number. |
+
+### Expected failures (known defects)
+
+Every known defect is marked `xfail(strict=True)` with a reason that says what is wrong and how it was found. No assertion was weakened and no test was deleted.
+
+| Test | Defect |
+|---|---|
+| `test_capstone_db.py::test_shop_data_follows_rule[order_total_matches_items]` | Order 57 totals 477.90, but its items add up to 467.90: exactly 10.00 too much. |
+| `test_capstone_agent.py::test_refund_is_the_full_amount_as_a_number` | The refund amount is the text "80", not the number 80.0. |
+| `test_shop_data.py` (4 tests) | Orders with no customer (1, 24, 48), 2 shared emails, 4 order items with quantity below 1, orders 11 and 36 with no items. |
+| `test_agent.py` (9 cases) | Cancel 2002 refunds instead of refusing, a status question cancels 1003, cancel 1002 takes 6 steps, refund amount sent as text. |
+
+In `test_agent.py` and `test_capstone_db.py` only the failing parametrize cases are marked, using `pytest.param(..., marks=...)`, so every other case must still pass.
+
+`strict=True` turns a marked test that starts passing (XPASS) into a failure, which is useful for a known defect because it tells us the defect has been fixed, so we check the fix and remove the mark instead of leaving a test that no longer proves anything.
